@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>AFE 10531 Llano Tracker</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="AFE 10531" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230f172a'/%3E%3Ctext x='50' y='62' font-size='44' text-anchor='middle' fill='%23fb923c' font-family='Arial' font-weight='bold'%3EAF%3C/text%3E%3C/svg%3E" />
+
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22AFE%2010531%20Llano%20Tracker%22%2C%22short_name%22%3A%22AFE%2010531%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2527%2520viewBox%253D%25270%25200%2520100%2520100%2527%253E%253Crect%2520width%253D%2527100%2527%2520height%253D%2527100%2527%2520rx%253D%252720%2527%2520fill%253D%2527%25230f172a%2527%252F%253E%253Ctext%2520x%253D%252750%2527%2520y%253D%252762%2527%2520font-size%253D%252744%2527%2520text-anchor%253D%2527middle%2527%2520fill%253D%2527%2523fb923c%2527%2520font-family%253D%2527Arial%2527%2520font-weight%253D%2527bold%2527%253EAF%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+<meta name="theme-color" content="#0f172a" />
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #020617;
+    color: #f1f5f9;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+  h1 { color: #fb923c; font-size: 20px; }
+  .sub { color: #94a3b8; font-size: 13px; margin-bottom: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  .stat { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; }
+  .stat .val { color: #fb923c; font-weight: 700; font-size: 17px; }
+  .stat .lbl { color: #64748b; font-size: 11px; }
+  .tabs { display: flex; border-bottom: 1px solid #1e293b; margin-bottom: 14px; }
+  .tab { flex: 1; text-align: center; padding: 10px 4px; font-size: 13px; color: #64748b; border-bottom: 2px solid transparent; background: none; border-top: none; border-left: none; border-right: none; cursor: pointer; }
+  .tab.active { color: #fb923c; border-color: #fb923c; }
+  .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  label { display: block; font-size: 11px; color: #64748b; margin-bottom: 4px; }
+  input, textarea { width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 8px; font-size: 14px; color: #f1f5f9; }
+  textarea { resize: vertical; }
+  button.primary {
+    background: #fb923c; color: #020617; font-weight: 600; border: none;
+    padding: 10px 16px; border-radius: 6px; font-size: 14px; width: 100%; cursor: pointer;
+  }
+  .entry { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .entry .date { color: #fdba74; font-weight: 600; font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .code-tag { font-size: 10px; background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 2px 6px; border-radius: 4px; }
+  .entry .meta { color: #94a3b8; font-size: 12.5px; margin-top: 3px; }
+  .entry .notes { color: #64748b; font-size: 12px; margin-top: 4px; font-style: italic; }
+  .del { background: none; border: none; color: #475569; font-size: 16px; padding: 4px; cursor: pointer; }
+  .empty { color: #64748b; text-align: center; padding: 24px 0; font-size: 13px; }
+  .save-status { color: #475569; font-size: 11px; margin-top: 12px; }
+  .install-banner {
+    background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 14px; font-size: 12.5px; color: #cbd5e1; display: none;
+  }
+  .install-banner.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AFE 10531 — Llano</h1>
+  <div class="sub">Rosendin Electric · Blue Sage Services · T&amp;M</div>
+
+  <div id="installBanner" class="install-banner">
+    📲 Tip: use your browser's "Add to Home Screen" / "Install App" option to use this like a native app.
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="val" id="statLF">0</div><div class="lbl">Trench LF</div></div>
+    <div class="stat"><div class="val" id="statVaults">0</div><div class="lbl">Vaults Set</div></div>
+    <div class="stat"><div class="val" id="statBases">0</div><div class="lbl">Pole Bases</div></div>
+    <div class="stat"><div class="val" id="statCrew">0</div><div class="lbl">Crew Hrs</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="log">Daily Log</button>
+    <button class="tab" data-tab="meeting">Thu Meeting Notes</button>
+  </div>
+
+  <div id="tab-log">
+    <div class="card">
+      <div class="grid3">
+        <div><label for="fDate">Date</label><input type="date" id="fDate" /></div>
+        <div><label for="fCostCode">Cost Code</label><input type="text" id="fCostCode" placeholder="e.g. 03-100" /></div>
+        <div><label for="fLF">Trench LF</label><input type="number" id="fLF" placeholder="0" /></div>
+      </div>
+      <div class="grid3">
+        <div><label for="fVaults">Vaults Set</label><input type="number" id="fVaults" placeholder="0" /></div>
+        <div><label for="fBases">Pole Bases</label><input type="number" id="fBases" placeholder="0" /></div>
+        <div><label for="fEquip">Equip Hrs</label><input type="number" id="fEquip" placeholder="0" /></div>
+      </div>
+      <div class="grid2" style="grid-template-columns: 1fr;">
+        <div><label for="fCrew">Crew Hrs</label><input type="number" id="fCrew" placeholder="0" /></div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="fNotes">Notes</label>
+        <textarea id="fNotes" rows="2" placeholder="Weather delays, utility conflicts, rock encountered..."></textarea>
+      </div>
+      <button class="primary" onclick="addLog()">+ Add Entry</button>
+    </div>
+    <div id="logList"></div>
+  </div>
+
+  <div id="tab-meeting" style="display:none;">
+    <div class="card">
+      <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Recurring: Every Thursday, 2:00 PM</div>
+      <div style="margin-bottom:10px;"><label for="nDate">Date</label><input type="date" id="nDate" /></div>
+      <div style="margin-bottom:10px;">
+        <label for="nText">Notes</label>
+        <textarea id="nText" rows="3" placeholder="Discussion points, action items, coordination with Rosendin..."></textarea>
+      </div>
+      <button class="primary" onclick="addNote()">+ Save Note</button>
+    </div>
+    <div id="noteList"></div>
+  </div>
+
+  <div class="save-status" id="saveStatus">Auto-saved</div>
+</div>
+
+<script>
+const LOG_KEY = "afe10531-logs";
+const NOTE_KEY = "afe10531-meeting-notes";
+let logs = [];
+let notes = [];
+
+// Initialize dates
+document.getElementById("fDate").valueAsDate = new Date();
+document.getElementById("nDate").valueAsDate = new Date();
+
+// Tab handling
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    document.getElementById("tab-log").style.display = t.dataset.tab === "log" ? "block" : "none";
+    document.getElementById("tab-meeting").style.display = t.dataset.tab === "meeting" ? "block" : "none";
+  });
+});
+
+// Polyfilled Storage Engine Engine
+const storageEngine = {
+  async get(key) {
+    if (window.storage && typeof window.storage.get === 'function') {
+      return await window.storage.get(key);
+    }
+    return { value: localStorage.getItem(key) };
+  },
+  async set(key, value) {
+    if (window.storage && typeof window.storage.set === 'function') {
+      return await window.storage.set(key, value);
+    }
+    localStorage.setItem(key, value);
+  }
+};
+
+async function load() {
+  try {
+    const r = await storageEngine.get(LOG_KEY);
+    if (r && r.value) logs = JSON.parse(r.value);
+  } catch (e) { console.error("Error loading logs", e); }
+  try {
+    const r2 = await storageEngine.get(NOTE_KEY);
+    if (r2 && r2.value) notes = JSON.parse(r2.value);
+  } catch (e) { console.error("Error loading notes", e); }
+  render();
+}
+
+async function saveLogs() {
+  document.getElementById("saveStatus").textContent = "Saving...";
+  try { 
+    await storageEngine.set(LOG_KEY, JSON.stringify(logs)); 
+    document.getElementById("saveStatus").textContent = "Auto-saved";
+  } catch (e) {
+    document.getElementById("saveStatus").textContent = "Save failed";
+  }
+}
+
+async function saveNotes() {
+  document.getElementById("saveStatus").textContent = "Saving...";
+  try { 
+    await storageEngine.set(NOTE_KEY, JSON.stringify(notes)); 
+    document.getElementById("saveStatus").textContent = "Auto-saved";
+  } catch (e) {
+    document.getElementById("saveStatus").textContent = "Save failed";
+  }
+}
+
+function addLog() {
+  const date = document.getElementById("fDate").value;
+  if (!date) return;
+  logs.push({
+    id: Date.now().toString(),
+    date,
+    costCode: document.getElementById("fCostCode").value.trim(),
+    trenchLF: Number(document.getElementById("fLF").value) || 0,
+    vaults: Number(document.getElementById("fVaults").value) || 0,
+    poleBases: Number(document.getElementById("fBases").value) || 0,
+    crewHours: Number(document.getElementById("fCrew").value) || 0,
+    equipHours: Number(document.getElementById("fEquip").value) || 0,
+    notes: document.getElementById("fNotes").value.trim(),
+  });
+  logs.sort((a, b) => a.date.localeCompare(b.date));
+  ["fCostCode","fLF","fVaults","fBases","fCrew","fEquip","fNotes"].forEach(id => document.getElementById(id).value = "");
+  saveLogs();
+  render();
+}
+
+function removeLog(id) {
+  logs = logs.filter(l => l.id !== id);
+  saveLogs();
+  render();
+}
+
+function addNote() {
+  const text = document.getElementById("nText").value.trim();
+  const date = document.getElementById("nDate").value;
+  if (!text || !date) return;
+  notes.unshift({ id: Date.now().toString(), date, text });
+  document.getElementById("nText").value = "";
+  saveNotes();
+  render();
+}
+
+function removeNote(id) {
+  notes = notes.filter(n => n.id !== id);
+  saveNotes();
+  render();
+}
+
+function render() {
+  const totals = logs.reduce((acc, l) => ({
+    trenchLF: acc.trenchLF + l.trenchLF,
+    vaults: acc.vaults + l.vaults,
+    poleBases: acc.poleBases + l.poleBases,
+    crewHours: acc.crewHours + l.crewHours,
+  }), { trenchLF: 0, vaults: 0, poleBases: 0, crewHours: 0 });
+
+  document.getElementById("statLF").textContent = totals.trenchLF.toLocaleString();
+  document.getElementById("statVaults").textContent = totals.vaults.toLocaleString();
+  document.getElementById("statBases").textContent = totals.poleBases.toLocaleString();
+  document.getElementById("statCrew").textContent = totals.crewHours.toLocaleString();
+
+  const logList = document.getElementById("logList");
+  if (logs.length === 0) {
+    logList.innerHTML = '<div class="empty">No entries yet — add your first day above.</div>';
+  } else {
+    logList.innerHTML = [...logs].reverse().map(l => `
+      <div class="entry">
+        <div>
+          <div class="date">${l.date} ${l.costCode ? `<span class="code-tag">${escapeHtml(l.costCode)}</span>` : ""}</div>
+          <div class="meta">${l.trenchLF.toLocaleString()} LF trench · ${l.vaults} vaults · ${l.poleBases} pole bases · ${l.crewHours} crew hrs · ${l.equipHours} equip hrs</div>
+          ${l.notes ? `<div class="notes">${escapeHtml(l.notes)}</div>` : ""}
+        </div>
+        <button class="del" onclick="removeLog('${l.id}')" aria-label="Delete entry">✕</button>
+      </div>
+    `).join("");
+  }
+
+  const noteList = document.getElementById("noteList");
+  if (notes.length === 0) {
+    noteList.innerHTML = '<div class="empty">No meeting notes yet.</div>';
+  } else {
+    noteList.innerHTML = notes.map(n => `
+      <div class="entry">
+        <div>
+          <div class="date">${n.date}</div>
+          <div class="meta" style="white-space:pre-wrap;">${escapeHtml(n.text)}</div>
+        </div>
+        <button class="del" onclick="removeNote('${n.id}')" aria-label="Delete note">✕</button>
+      </div>
+    `).join("");
+  }
+}
+
+function escapeHtml(str) {
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// Show install hint on mobile browsers if not standalone
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+if (!isStandalone) {
+  document.getElementById("installBanner").classList.add("show");
+}
+
+load();
+</script>
+</body>
+</html>
